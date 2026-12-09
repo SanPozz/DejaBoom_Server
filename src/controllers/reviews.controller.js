@@ -76,28 +76,32 @@ class ReviewsController {
   }
 
   static async like(req, res) {
-    const { reviewId } = req.body;
+  const { reviewId } = req.body;
 
-    if (!Number.isInteger(Number(reviewId))) {
-      throw new HttpError(400, 'reviewId inválido');
-    }
-    const result = await reviewsRepository.like(Number(reviewId), req.user.id);
-
-    if (!result) {
-      throw new HttpError(404, 'Reseña no encontrada');
-    }
-
-    if (result.created) {
-      await NotificationsService.create({
-        recipientId: result.review.userId,
-        actorId: req.user.id,
-        type: 'REVIEW_LIKE',
-        reviewId: result.review.id,
-      });
-    }
-
-    return res.status(200).json(result.review);
+  if (!Number.isInteger(Number(reviewId))) {
+    throw new HttpError(400, 'reviewId inválido');
   }
+
+  const result = await reviewsRepository.like(Number(reviewId), req.user.id);
+
+  if (!result) {
+    throw new HttpError(404, 'Reseña no encontrada');
+  }
+
+  // Responde sin esperar la notificación
+  res.status(200).json(result.review);
+
+  if (result.created) {
+    NotificationsService.create({
+      recipientId: result.review.userId,
+      actorId: req.user.id,
+      type: 'REVIEW_LIKE',
+      reviewId: result.review.id,
+    }).catch((error) => {
+      console.error('No se pudo crear la notificación de like:', error.message);
+    });
+  }
+}
 
   static async unlike(req, res) {
     const { reviewId } = req.body;
