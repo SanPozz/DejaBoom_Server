@@ -50,30 +50,34 @@ class ReviewsController {
   }
 
   static async getByReviewId(req, res) {
-    const { reviewId } = req.params;
-    const user = req.user;
+  const { reviewId } = req.params;
+  const user = req.user;
 
-    if (!Number.isInteger(Number(reviewId))) {
-      throw new HttpError(400, 'reviewId inválido');
-    }
-
-    try {
-      const review = await reviewsRepository.getByReviewId(
-        Number(reviewId),
-        user.id,
-      );
-
-      if (!review) {
-        throw new HttpError(404, 'Reseña no encontrada');
-      }
-
-      const { likedBy, ...reviewData } = review;
-
-      res.status(200).json({ ...reviewData, likedByMe: likedBy.length > 0 });
-    } catch (error) {
-      throw error;
-    }
+  if (!Number.isInteger(Number(reviewId))) {
+    throw new HttpError(400, 'reviewId inválido');
   }
+
+  try {
+    const review = await reviewsRepository.getByReviewId(
+      Number(reviewId),
+      user.id,
+    );
+
+    if (!review) {
+      throw new HttpError(404, 'Reseña no encontrada');
+    }
+
+    const { likedBy, ...reviewData } = review;
+
+    res.status(200).json({
+      ...reviewData,
+      likedByMe: likedBy.length > 0,
+      isMine: reviewData.userId === user.id,
+    });
+  } catch (error) {
+    throw error;
+  }
+}
 
   static async like(req, res) {
   const { reviewId } = req.body;
@@ -144,6 +148,31 @@ class ReviewsController {
 
     res.status(200).json(data);
   }
+
+  static async delete(req, res) {
+  const { reviewId } = req.params;
+
+  if (!Number.isInteger(Number(reviewId))) {
+    throw new HttpError(400, 'reviewId inválido');
+  }
+
+  const review = await reviewsRepository.getOwnerId(Number(reviewId));
+
+  if (!review) {
+    throw new HttpError(404, 'Reseña no encontrada');
+  }
+
+  if (review.userId !== req.user.id) {
+    throw new HttpError(403, 'No podés eliminar la reseña de otro usuario');
+  }
+
+  await reviewsRepository.deleteById(Number(reviewId));
+
+  return res.status(204).send();
+  }
+  
 }
+
+
 
 export default ReviewsController;

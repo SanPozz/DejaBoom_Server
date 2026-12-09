@@ -12,6 +12,17 @@ class ReviewsRepository {
       data: { gameId, userId, content, rating, completed },
     });
   }
+  
+  getOwnerId(reviewId) {
+    return prisma.reviews.findUnique({
+      where: { id: reviewId },
+      select: { userId: true },
+    });
+  }
+
+  deleteById(reviewId) {
+    return prisma.reviews.delete({ where: { id: reviewId } });
+  }
 
   async getCommunityStatsByGameId(gameId) {
     const [aggregate, completedCount] = await prisma.$transaction([

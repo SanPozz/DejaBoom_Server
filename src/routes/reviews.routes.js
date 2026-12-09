@@ -17,4 +17,6 @@ router.get('/:reviewId', verifyFirebaseToken, loadUser, checkRole(['USER', 'ADMI
 router.put('/like', verifyFirebaseToken, loadUser, checkRole('USER'), ReviewsController.like);
 router.put('/unlike', verifyFirebaseToken, loadUser, checkRole('USER'), ReviewsController.unlike);
 
+router.delete('/:reviewId', verifyFirebaseToken, loadUser, checkRole(['USER', 'ADMIN']), ReviewsController.delete);
+
 export default router;
