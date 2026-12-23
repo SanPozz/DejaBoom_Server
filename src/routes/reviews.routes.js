@@ -8,15 +8,15 @@ import loadUser from "../middlewares/loadUser.middleware.js";
 
 const router = Router();
 
-router.post('/create', verifyFirebaseToken, loadUser, checkRole('USER'), ReviewsController.create);
+router.post('/create', verifyFirebaseToken, loadUser, checkRole(['USER']), ReviewsController.create);
 
 router.get('/popular', ReviewsController.getPopular);
 
-router.get('/:reviewId', verifyFirebaseToken, loadUser, checkRole(['USER', 'ADMIN']), ReviewsController.getByReviewId);
+router.get('/:reviewId', verifyFirebaseToken, loadUser, checkRole(['USER', 'ADMIN', 'MODERATOR']), ReviewsController.getByReviewId);
 
-router.put('/like', verifyFirebaseToken, loadUser, checkRole('USER'), ReviewsController.like);
-router.put('/unlike', verifyFirebaseToken, loadUser, checkRole('USER'), ReviewsController.unlike);
+router.put('/like', verifyFirebaseToken, loadUser, checkRole(['USER']), ReviewsController.like);
+router.put('/unlike', verifyFirebaseToken, loadUser, checkRole(['USER']), ReviewsController.unlike);
 
-router.delete('/:reviewId', verifyFirebaseToken, loadUser, checkRole(['USER', 'ADMIN']), ReviewsController.delete);
+router.delete('/:reviewId', verifyFirebaseToken, loadUser, checkRole(['USER', 'ADMIN', 'MODERATOR']), ReviewsController.delete);
 
 export default router;
