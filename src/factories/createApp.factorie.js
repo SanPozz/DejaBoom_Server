@@ -19,6 +19,7 @@ const createApp = () => {
     cors({
       origin: [
         'https://dejaboomdemo.vercel.app',
+        'https://dejaboom.com.ar',
         'http://localhost:5175',
         'http://localhost:5173',
         'http://localhost:5174',
