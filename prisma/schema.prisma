@@ -44,6 +44,9 @@ model Users {
   notificationsSent     Notifications[] @relation("NotificationActor")
   favoriteGames         FavoriteGames[]
   savedLists            SavedLists[]
+  reportsMade            Reports[]       @relation("ReportReporter")
+  reportsResolved        Reports[]       @relation("ReportResolver")
+  reportsReceived         Reports[]       @relation("ReportTargetAuthor")
 }
 
 model Comments {
@@ -62,6 +65,7 @@ model Comments {
   replies       Comments[]      @relation("CommentReplies")
   likedBy       CommentLikes[]
   notifications Notifications[] @relation("NotificationComment")
+  reports       Reports[]
 
   @@index([reviewId, parentId])
   @@index([userId])
@@ -81,6 +85,7 @@ model Reviews {
   comments      Comments[]
   likedBy       ReviewLikes[]
   notifications Notifications[] @relation("NotificationReview")
+  reports       Reports[]
 
   @@unique([gameId, userId])
   @@index([userId])
@@ -180,4 +185,63 @@ model SavedLists {
 
   @@id([userId, gameListId])
   @@index([gameListId])
+}
+
+model Reports {
+  id        Int      @id @default(autoincrement())
+  reporterId Int
+  reporter Users @relation("ReportReporter", fields: [reporterId], references: [id], onDelete: Cascade)
+  reason ReportReason
+  details   String?
+  status ReportStatus @default(PENDING)
+
+  // copia de target por si se elimina el review o comentario original
+  targetType ReportTarget
+  targetId   Int
+  targetContent String
+  targetAuthorId Int?
+  targetAuthor   Users? @relation("ReportTargetAuthor", fields: [targetAuthorId], references: [id], onDelete: SetNull)
+
+  reviewId   Int?
+  review     Reviews? @relation(fields: [reviewId], references: [id], onDelete: SetNull)
+  commentId  Int?
+  comment    Comments? @relation(fields: [commentId], references: [id], onDelete: SetNull )
+
+  resolvedById Int?
+  resolvedBy   Users? @relation("ReportResolver", fields: [resolvedById], references: [id])
+  action      ReportAction?
+  resolutionNote String?
+  resolvedAt   DateTime?
+  createdAt   DateTime @default(now())
+
+  @@unique([reporterId, targetType, targetId])
+  @@index([status, createdAt])
+  @@index([targetType, targetId])
+  @@index([targetAuthorId])
+
+}
+
+enum ReportReason {
+  SPAM
+  INAPPROPRIATE
+  HATE_SPEECH
+  HARASSMENT
+  OTHER
+}
+
+enum ReportStatus {
+  PENDING
+  RESOLVED
+  DISMISSED
+}
+
+enum ReportAction {
+  NONE
+  USER_WARNED
+  CONTENT_REMOVED
+}
+
+enum ReportTarget {
+  REVIEW
+  COMMENT
 }
